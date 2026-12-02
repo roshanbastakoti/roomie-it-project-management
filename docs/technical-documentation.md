@@ -86,7 +86,7 @@ To add a package later, always use `npx expo install <package> -- --legacy-peer-
 | Sign in to Expo (iPhone) | `npx expo login` |
 | Sign in to Firebase CLI (deploys, seeding not required) | `npx firebase-tools@latest login` |
 
-**Project rules for contributors** (from `AGENTS.md`):
+**Project rules for contributors:**
 - Routes live only in `src/app/`. Components, hooks and logic go elsewhere.
 - Don't create or edit `ios/` or `android/` by hand; configure native behaviour in `app.json`.
 - Expo APIs change every SDK. Check the docs for SDK 58 (`https://docs.expo.dev/versions/v58.0.0/`) rather than relying on memory.
