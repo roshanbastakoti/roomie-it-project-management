@@ -1,0 +1,58 @@
+const DAY = 24 * 60 * 60 * 1000;
+
+function toISO(d: Date) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+export function isoInDays(days: number) {
+  return toISO(new Date(startOfToday().getTime() + days * DAY));
+}
+
+export function daysFromToday(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Math.round((new Date(y, m - 1, d).getTime() - startOfToday().getTime()) / DAY);
+}
+
+export function formatDue(iso: string) {
+  const diff = daysFromToday(iso);
+  if (diff < 0) return 'Overdue';
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-AU', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+export function formatMoney(amount: number) {
+  return `$${amount.toFixed(2)}`;
+}
+
+// For timestamps like createdAt: "Today", "Yesterday", "Mon 6 Oct"
+export function formatDay(isoTimestamp: string) {
+  const d = new Date(isoTimestamp);
+  const diff = daysFromToday(toISO(d));
+  if (diff === 0) return 'Today';
+  if (diff === -1) return 'Yesterday';
+  return d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+export const formatCents = (cents: number) => formatMoney(cents / 100);
+
+export function addDays(iso: string, days: number) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return toISO(new Date(y, m - 1, d + days));
+}
+
+// Days until the coming Sunday (bin night in a lot of Sydney councils is Sunday/Monday).
+export const daysUntilSunday = () => (7 - new Date().getDay()) % 7 || 7;

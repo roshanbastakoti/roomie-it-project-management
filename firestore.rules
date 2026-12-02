@@ -1,0 +1,180 @@
+rules_version = '2';
+
+// Roomie security rules. The app's own checks are only for a nice UI; these are what actually
+// protect the data. Summary:
+//   - You can only see people, chores, expenses, receipts and payments in your own house.
+//   - Only the house admin adds/edits/deletes chores, removes housemates or changes the invite code.
+//   - Anyone in the house can tick off chores, add purchases and record payments.
+//   - Every new purchase must come with a receipt photo (receipts/{expenseId}).
+//   - Only the payer edits or deletes a purchase; only the receiver confirms a payment.
+//   - Joining a house requires knowing its current invite code.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function path(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+    function houseData(houseId) { return get(path('houses', houseId)).data; }
+    function isMember(houseId) { return signedIn() && houseId is string && me() in houseData(houseId).members; }
+    function isAdmin(houseId) { return signedIn() && houseId is string && houseData(houseId).adminId == me(); }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function houseIdUnchanged() { return request.resource.data.houseId == resource.data.houseId; }
+
+    // ---------- users/{uid}: name, email, photoUrl, payId, houseId ----------
+    match /users/{userId} {
+      allow read: if signedIn() && (userId == me() || isMember(resource.data.houseId));
+
+      allow create: if signedIn() && userId == me()
+        && request.resource.data.houseId == null
+        && request.resource.data.name is string;
+
+      allow update: if signedIn() && (
+        // Your own profile. You can only point houseId at a house that (after this write) lists you.
+        (userId == me() && (
+          request.resource.data.houseId == null
+          || me() in getAfter(path('houses', request.resource.data.houseId)).data.members
+        ))
+        // The admin removing you from their house.
+        || (isAdmin(resource.data.houseId) && changedOnly(['houseId']) && request.resource.data.houseId == null)
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------- invites/{code}: { houseId } ----------
+    // Anyone logged in can look up a code they were given, but nobody can list all codes.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && getAfter(path('houses', request.resource.data.houseId)).data.adminId == me()
+        && getAfter(path('houses', request.resource.data.houseId)).data.inviteCode == code;
+      allow delete: if isAdmin(resource.data.houseId);
+      allow update: if false; // a clash with an existing code is refused, so codes stay unique
+    }
+
+    // ---------- houses/{houseId}: name, inviteCode, adminId, members ----------
+    match /houses/{houseId} {
+      allow read: if signedIn() && me() in resource.data.members;
+
+      // Creating a house: you're the admin and only member, and its invite code is created alongside.
+      allow create: if signedIn()
+        && request.resource.data.adminId == me()
+        && request.resource.data.members == [me()]
+        && getAfter(path('invites', request.resource.data.inviteCode)).data.houseId == houseId;
+
+      allow update: if signedIn() && (
+        // The admin can rename, change the code, remove people or hand over admin (to a member).
+        (resource.data.adminId == me() && request.resource.data.adminId in request.resource.data.members)
+
+        // Joining: add only yourself, and only with the current invite code (written to your profile in the same batch).
+        || (changedOnly(['members'])
+            && !(me() in resource.data.members)
+            && request.resource.data.members.hasAll(resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() + 1
+            && me() in request.resource.data.members
+            && getAfter(path('users', me())).data.joinCode == resource.data.inviteCode)
+
+        // Moving out: a housemate (not the admin) removes only themselves.
+        || (changedOnly(['members'])
+            && me() in resource.data.members
+            && resource.data.adminId != me()
+            && !(me() in request.resource.data.members)
+            && resource.data.members.hasAll(request.resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() - 1)
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------- chores ----------
+    match /chores/{choreId} {
+      allow read: if isMember(resource.data.houseId);
+      allow create: if isAdmin(request.resource.data.houseId);
+      allow delete: if isAdmin(resource.data.houseId);
+      allow update: if houseIdUnchanged() && (
+        isAdmin(resource.data.houseId)
+        // Housemates can tick off / reopen chores and pass the turn on, but not rename or reschedule them.
+        || (isMember(resource.data.houseId)
+            && changedOnly(['isDone', 'lastDoneBy', 'assignedTo', 'dueDate', 'rotation']))
+      );
+    }
+
+    // A JPEG photo stored as a data URI, no longer than maxChars characters.
+    function isJpeg(value, maxChars) {
+      return value is string && value.size() <= maxChars
+        && value.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*');
+    }
+
+    // ---------- expenses: houseId, title, amount, paidBy, splitBetween, createdAt, receiptThumb ----------
+    // Every new purchase needs a receipt photo: the full photo goes to receipts/{same id} in the
+    // same batch, and a small thumbnail sits on the expense for the list.
+    function validExpense(d) {
+      return d.keys().hasOnly(['houseId', 'title', 'amount', 'paidBy', 'splitBetween', 'createdAt', 'receiptThumb', 'receiptUrl'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.amount is number && d.amount > 0 && d.amount <= 100000
+        && d.splitBetween is list && d.splitBetween.size() > 0
+        && d.createdAt is string;
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if isMember(resource.data.houseId);
+
+      allow create: if isMember(request.resource.data.houseId)
+        && request.resource.data.paidBy == me()
+        && validExpense(request.resource.data)
+        && !('receiptUrl' in request.resource.data)
+        && houseData(request.resource.data.houseId).members.hasAll(request.resource.data.splitBetween)
+        && isJpeg(request.resource.data.receiptThumb, 50000)
+        && existsAfter(path('receipts', expenseId));
+
+      // Only the payer edits. A new thumbnail means a new photo, which must be saved alongside it.
+      // receiptUrl is only on older purchases: it can be kept or removed, never set.
+      allow update: if resource.data.paidBy == me() && isMember(resource.data.houseId)
+        && houseIdUnchanged() && request.resource.data.paidBy == me()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validExpense(request.resource.data)
+        && (request.resource.data.splitBetween == resource.data.splitBetween
+            || houseData(resource.data.houseId).members.hasAll(request.resource.data.splitBetween))
+        && (request.resource.data.get('receiptThumb', null) == resource.data.get('receiptThumb', null)
+            || (isJpeg(request.resource.data.get('receiptThumb', null), 50000) && existsAfter(path('receipts', expenseId))))
+        && request.resource.data.get('receiptUrl', null) in [null, resource.data.get('receiptUrl', null)];
+
+      allow delete: if resource.data.paidBy == me() && isMember(resource.data.houseId);
+    }
+
+    // ---------- receipts/{expenseId}: houseId, paidBy, image, width, height, bytes, uploadedAt ----------
+    // The full receipt photo for one purchase. It can only be written by whoever paid for that
+    // purchase, and only removed together with it.
+    match /receipts/{expenseId} {
+      allow read: if isMember(resource.data.houseId);
+
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['houseId', 'paidBy', 'image', 'width', 'height', 'bytes', 'uploadedAt'])
+        && request.resource.data.paidBy == me()
+        && isMember(request.resource.data.houseId)
+        && getAfter(path('expenses', expenseId)).data.paidBy == me()
+        && getAfter(path('expenses', expenseId)).data.houseId == request.resource.data.houseId
+        && isJpeg(request.resource.data.image, 900000)
+        && request.resource.data.width is int && request.resource.data.height is int
+        && request.resource.data.bytes is int && request.resource.data.uploadedAt is string
+        && (resource == null || (resource.data.paidBy == me() && resource.data.houseId == request.resource.data.houseId));
+
+      allow delete: if signedIn() && resource.data.paidBy == me() && !existsAfter(path('expenses', expenseId));
+    }
+
+    // ---------- settlements (payments between housemates) ----------
+    match /settlements/{settlementId} {
+      allow read: if isMember(resource.data.houseId);
+      allow create: if isMember(request.resource.data.houseId)
+        && request.resource.data.fromUser == me()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.amount is number && request.resource.data.amount > 0;
+      // Only the person receiving the money confirms it arrived.
+      allow update: if resource.data.toUser == me() && isMember(resource.data.houseId)
+        && changedOnly(['status']) && request.resource.data.status == 'confirmed';
+      // Either side can cancel a payment record.
+      allow delete: if signedIn() && (resource.data.fromUser == me() || resource.data.toUser == me());
+    }
+  }
+}

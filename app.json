@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Roomie",
+    "slug": "RoomieApp",
+    "scheme": "roomie",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.roshanbastakoti.roomie"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F1E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Roomie uses your camera to photograph receipts for shared purchases.",
+          "photosPermission": "Roomie lets you attach a receipt photo you've already taken."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7F1E8",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "color": "#E2614A"
+        }
+      ]
+    ]
+  }
+}

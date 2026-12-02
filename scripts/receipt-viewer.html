@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Viewer</title>
+<style>
+  :root { --bg: #f6f1ea; --card: #fff; --ink: #1e2a39; --soft: #5b6573; --line: #e6ddd2; --coral: #d9684f; --ok: #4f8a6a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15191f; --card: #1f252d; --ink: #eef1f4; --soft: #a3acb8; --line: #2f3742; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--soft); margin: 0 0 16px; }
+  textarea { width: 100%; height: 140px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
+  .status { margin: 12px 0; font-weight: 600; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--coral); }
+  img { display: block; max-width: 100%; margin-top: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  a { color: var(--coral); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Roomie receipt viewer</h1>
+  <p>Firebase console → <b>receipts</b> → a document → click the <b>image</b> value, select all, copy, and paste it below.
+     Nothing leaves this page: the photo is decoded in your browser.</p>
+  <textarea id="input" placeholder="data:image/jpeg;base64,/9j/4AAQ..." spellcheck="false"></textarea>
+  <div id="status" class="status"></div>
+  <a id="download" download="receipt.jpg" hidden>Save as receipt.jpg</a>
+  <img id="photo" alt="Receipt photo" hidden>
+</main>
+<script>
+  const input = document.getElementById('input');
+  const status = document.getElementById('status');
+  const photo = document.getElementById('photo');
+  const download = document.getElementById('download');
+  let lastUrl = null;
+
+  function show(text, ok) { status.textContent = text; status.className = 'status ' + (ok ? 'ok' : 'bad'); }
+
+  function render() {
+    // Accept the value with or without the data: prefix, quotes, spaces or line breaks from copying.
+    let b64 = input.value.trim().replace(/^"+|"+$/g, '');
+    if (!b64) { status.textContent = ''; photo.hidden = download.hidden = true; return; }
+    b64 = b64.replace(/^data:image\/\w+;base64,/, '').replace(/\s+/g, '');
+    if (/[^A-Za-z0-9+/=]/.test(b64)) { photo.hidden = download.hidden = true; return show('That doesn’t look like a receipt image value (unexpected characters).', false); }
+    b64 = b64.replace(/=+$/, '');
+    b64 = b64.slice(0, b64.length - (b64.length % 4 === 1 ? 1 : 0));
+    b64 += '='.repeat((4 - (b64.length % 4)) % 4);
+
+    let bytes;
+    try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
+    catch { photo.hidden = download.hidden = true; return show('Couldn’t decode that text.', false); }
+
+    const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+    const complete = bytes[bytes.length - 2] === 0xff && bytes[bytes.length - 1] === 0xd9;
+    if (!isJpeg) { photo.hidden = download.hidden = true; return show('This isn’t a JPEG. Make sure you copied the image field.', false); }
+
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+    photo.src = download.href = lastUrl;
+    photo.hidden = download.hidden = false;
+    photo.onload = () => {
+      const size = `${photo.naturalWidth}×${photo.naturalHeight}px, ${(bytes.length / 1024).toFixed(0)} KB`;
+      complete ? show(`Complete receipt photo (${size})`, true)
+               : show(`The copy was cut off: only part of the photo is shown (${size}). Copy the whole value again.`, false);
+    };
+    photo.onerror = () => show('The copy was cut off too early to show anything. Copy the whole value again.', false);
+  }
+
+  input.addEventListener('input', render);
+</script>
+</body>
+</html>
