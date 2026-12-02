@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ConfirmPaymentCard } from '../../components/balances';
 import { ChoreRow, ExpenseRow } from '../../components/rows';
 import { AppText, Avatar, Card, Screen, SectionTitle } from '../../components/ui';
-import { formatCents } from '../../store/dates';
+import { billTotalsFor } from '../../store/bills';
+import { formatCents, formatDue } from '../../store/dates';
 import { firstName, useHouse } from '../../store/house-store';
 import { totalsFor } from '../../store/money';
 import { colors, font, radius, space } from '../../theme';
 
 export default function HomeScreen() {
-  const { currentUser, house, members, chores, expenses, balances } = useHouse();
+  const { currentUser, house, members, chores, expenses, balances, bills } = useHouse();
   if (!currentUser || !house) return null;
 
   const myChores = chores
@@ -20,6 +21,8 @@ export default function HomeScreen() {
   const { owe, owed, net } = totalsFor(balances);
   const toConfirm = balances.flatMap((b) => (b.pendingToMe ? [b.pendingToMe] : []));
   const recent = expenses.slice(0, 2);
+  const billTotals = billTotalsFor(currentUser.id, bills);
+  const nextBill = billTotals.myUnpaid[0];
 
   return (
     <Screen>
@@ -66,6 +69,27 @@ export default function HomeScreen() {
           <Ionicons name="chevron-forward" size={18} color={colors.inkFaint} />
         </Card>
       </Pressable>
+
+      {nextBill || billTotals.toConfirm.length ? (
+        <Pressable onPress={() => router.navigate('/bills')} style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
+          <Card style={styles.snap}>
+            <View style={[styles.snapIcon, { backgroundColor: colors.ink }]}>
+              <Ionicons name="document-text" size={20} color={colors.cream} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong">
+                {nextBill ? `You owe ${formatCents(billTotals.oweCents)} on bills` : 'Bill payments to confirm'}
+              </AppText>
+              <AppText variant="caption">
+                {nextBill
+                  ? `${nextBill.title} · ${formatDue(nextBill.dueDate) === 'Overdue' ? 'overdue' : `due ${formatDue(nextBill.dueDate)}`}`
+                  : `${billTotals.toConfirm.length} housemate${billTotals.toConfirm.length === 1 ? ' says they' : 's say they'} paid you`}
+              </AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.inkFaint} />
+          </Card>
+        </Pressable>
+      ) : null}
 
       <SectionTitle action="All chores" onAction={() => router.navigate('/chores')}>
         Your turn

@@ -37,9 +37,11 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
         <Stack.Screen name="expense/[id]" />
         <Stack.Screen name="settle/[userId]" />
+        <Stack.Screen name="bill/[id]" />
         <Stack.Screen name="chore-form" options={{ presentation: 'modal' }} />
         <Stack.Screen name="expense-form" options={{ presentation: 'modal' }} />
         <Stack.Screen name="payid-form" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="bill-form" options={{ presentation: 'modal' }} />
       </Stack>
     </HouseProvider>
   );

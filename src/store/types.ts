@@ -70,3 +70,28 @@ export type Settlement = {
   status: 'pending' | 'confirmed';
   createdAt: string;
 };
+
+// ---------- Household bills (added in v1.1, IT Project Management version) ----------
+// A recurring household bill (rent, electricity, internet…) that one housemate paid to the provider.
+// Unlike a purchase it needs no receipt photo, has its own bill and due dates, and every person's
+// share is tracked on the bill itself: unpaid → pending (they say they've paid) → paid (the payer confirmed).
+// Bills are settled bill by bill, so they are NOT part of the purchase balances in money.ts
+// (that would count the same money twice).
+export type BillCategory = 'rent' | 'electricity' | 'gas' | 'water' | 'internet' | 'other';
+
+export type Bill = {
+  id: string;
+  houseId: string;
+  title: string; // e.g. "Electricity (Sep–Nov)"
+  description: string; // optional notes, '' when empty
+  category: BillCategory;
+  amount: number; // dollars, 2 decimal places
+  billDate: string; // YYYY-MM-DD: date on the bill / when it was paid
+  dueDate: string; // YYYY-MM-DD: when housemates should pay their share back by
+  paidBy: string; // user id of whoever paid the provider
+  splitBetween: string[]; // user ids sharing the cost (usually includes the payer)
+  pendingShares: string[]; // said they've paid their share, waiting for the payer to confirm
+  paidShares: string[]; // share confirmed as received by the payer
+  createdBy: string;
+  createdAt: string; // ISO timestamp
+};

@@ -1,8 +1,9 @@
 // Creates (or resets) the class-demo house in Firebase:
 //   RoshanHome, invite code RSH482, with Roshan (admin), Mek and Zing, password 123456,
-//   plus their chores, purchases and the pending payment.
+//   plus their chores, purchases, the pending payment and (v1.1) household bills.
 //
-// Run from the RoomieApp folder:   npm run seed
+// Run from the Roomie-IT-Project-Management folder:   npm run seed
+// It writes to the Firebase project named in .env (roomie-itpm-rgwgi), never the Mobile Development one.
 //
 // It needs nothing but the .env config: it signs in as each demo person and makes the same
 // writes the app makes, so it also goes through (and checks) the security rules.
@@ -170,6 +171,20 @@ async function main() {
     if (d.data().receiptThumb) b.delete(doc(payer.db, 'receipts', d.id));
     await b.commit();
   }
+  // Bills: the payer clears the share lists first (a bill with confirmed payments can't be deleted),
+  // then the creator or payer deletes it.
+  const oldBills = await inHouse(R, 'bills');
+  for (const d of oldBills.docs) {
+    const b = d.data();
+    const payer = demo.find((u) => u.uid === b.paidBy);
+    const owner = demo.find((u) => u.uid === b.createdBy) ?? payer;
+    if (!payer || !owner) {
+      leftovers.push(b.title);
+      continue;
+    }
+    if (b.paidShares.length || b.pendingShares.length) await updateDoc(doc(payer.db, 'bills', d.id), { paidShares: [], pendingShares: [] });
+    await deleteDoc(doc(owner.db, 'bills', d.id));
+  }
   const settlements = await inHouse(R, 'settlements');
   for (const d of settlements.docs) {
     const s = d.data();
@@ -233,6 +248,74 @@ async function main() {
   await setDoc(doc(Z.db, 'settlements', 'demo-s1'), {
     houseId: HOUSE_ID, fromUser: z, toUser: r, amount: 32.34, status: 'pending', createdAt: daysAgo(0),
   });
+
+  // 9. Household bills (v1.1). Each write is made by the person who'd make it in the app, so the
+  //    deployed security rules check every step.
+  //    Roshan: owed $80 on electricity (the brief's example), owed $800 on rent (Zing's share waiting for
+  //    "Got it"), owes Zing $29.66 for internet (overdue). Water is fully paid back (history).
+  const bill = (by, over) => ({
+    houseId: HOUSE_ID, description: '', paidBy: by.uid, splitBetween: everyone, pendingShares: [], paidShares: [],
+    createdBy: by.uid, createdAt: new Date().toISOString(), ...over,
+  });
+  const B = (id) => doc(R.db, 'bills', id);
+  const as = (u, id) => doc(u.db, 'bills', id);
+  await setDoc(B('demo-b1'), bill(R, {
+    title: 'Electricity (Sep–Nov)', category: 'electricity', amount: 120, description: 'AGL quarterly bill, paid online',
+    billDate: isoInDays(-3), dueDate: isoInDays(5),
+  }));
+  await setDoc(B('demo-b2'), bill(R, {
+    title: 'Rent – December', category: 'rent', amount: 2400, description: 'Paid to the agent (Ray White) for the whole house',
+    billDate: isoInDays(-1), dueDate: isoInDays(4),
+  }));
+  await updateDoc(as(M, 'demo-b2'), { pendingShares: arrayUnion(m) }); // Mek: "I've paid my share"
+  await updateDoc(as(R, 'demo-b2'), { pendingShares: arrayRemove(m), paidShares: arrayUnion(m) }); // Roshan: "Got it"
+  await updateDoc(as(Z, 'demo-b2'), { pendingShares: arrayUnion(z) }); // Zing: waiting for Roshan
+  await setDoc(as(Z, 'demo-b3'), bill(Z, {
+    title: 'Internet (December)', category: 'internet', amount: 89, description: 'Aussie Broadband NBN 100',
+    billDate: isoInDays(-12), dueDate: isoInDays(-2),
+  }));
+  await updateDoc(as(M, 'demo-b3'), { pendingShares: arrayUnion(m) });
+  await updateDoc(as(Z, 'demo-b3'), { pendingShares: arrayRemove(m), paidShares: arrayUnion(m) });
+  await setDoc(as(M, 'demo-b4'), bill(M, {
+    title: 'Water (Jul–Sep)', category: 'water', amount: 95.4, billDate: isoInDays(-40), dueDate: isoInDays(-26),
+  }));
+  for (const u of [R, Z]) await updateDoc(as(u, 'demo-b4'), { pendingShares: arrayUnion(u.uid) });
+  await updateDoc(as(M, 'demo-b4'), { pendingShares: [], paidShares: [r, z] });
+  console.log('  added 4 household bills');
+
+  // 10. Live self-check: things the deployed rules must refuse. Nothing is written if they work.
+  if (!process.argv.includes('--no-check')) {
+    const checks = [
+      ['Mek confirms his own electricity share', () => updateDoc(as(M, 'demo-b1'), { paidShares: arrayUnion(m) })],
+      ['Mek marks Zing’s share as paid', () => updateDoc(as(M, 'demo-b1'), { pendingShares: arrayUnion(z) })],
+      ['Mek (not creator/payer) edits the rent amount', () => updateDoc(as(M, 'demo-b2'), { amount: 1 })],
+      ['Roshan changes the rent amount after a payment', () => updateDoc(as(R, 'demo-b2'), { amount: 2000 })],
+      ['Roshan deletes the rent bill after a confirmed payment', () => deleteDoc(as(R, 'demo-b2'))],
+      ['Zing adds a bill with a negative amount', () => setDoc(as(Z, 'check-1'), bill(Z, { title: 'x', category: 'other', amount: -5, billDate: isoInDays(0), dueDate: isoInDays(1) }))],
+      ['Zing adds a bill due before its bill date', () => setDoc(as(Z, 'check-2'), bill(Z, { title: 'x', category: 'other', amount: 5, billDate: isoInDays(0), dueDate: isoInDays(-1) }))],
+      ['Zing splits a bill with someone outside the house', () => setDoc(as(Z, 'check-3'), bill(Z, { title: 'x', category: 'other', amount: 5, billDate: isoInDays(0), dueDate: isoInDays(1), splitBetween: [z, 'not-a-housemate'] }))],
+      ['Zing adds a bill with an unknown category', () => setDoc(as(Z, 'check-4'), bill(Z, { title: 'x', category: 'pizza', amount: 5, billDate: isoInDays(0), dueDate: isoInDays(1) }))],
+      ['Roshan adds himself to the paid list of his own bill', () => updateDoc(as(R, 'demo-b1'), { paidShares: arrayUnion(r) })],
+    ];
+    const results = [];
+    for (const [what, attempt] of checks) {
+      let outcome = 'allowed';
+      try {
+        await attempt();
+      } catch (e) {
+        outcome = e.code === 'permission-denied' ? 'denied' : `error: ${e.code ?? e.message}`;
+      }
+      results.push({ check: what, expected: 'denied', outcome, pass: outcome === 'denied' });
+      console.log(`  ${outcome === 'denied' ? 'PASS' : 'FAIL'}  refused: ${what} (${outcome})`);
+    }
+    const passed = results.filter((x) => x.pass).length;
+    console.log(`  live rules self-check: ${passed}/${results.length} refused as expected`);
+    if (process.env.LIVE_RESULTS_JSON) {
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(process.env.LIVE_RESULTS_JSON, JSON.stringify({ project: config.projectId, ranAt: new Date().toISOString(), passed, total: results.length, results }, null, 2));
+    }
+    if (passed !== results.length) process.exitCode = 1;
+  }
 
   console.log(`Done. House "RoshanHome" (code ${CODE}): ${demo.map((u) => u.email).join(', ')}; password ${PASSWORD}.`);
   if (leftovers.length) console.log(`Note: purchases by people who moved out were left in place: ${leftovers.join(', ')}`);

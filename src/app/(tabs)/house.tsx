@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText, Avatar, Button, Card, Screen, ScreenHeader, SectionTitle } from '../../components/ui';
+import { APP_EDITION, APP_VERSION } from '../../lib/app-info';
+import { billTotalsFor } from '../../store/bills';
 import { formatCents } from '../../store/dates';
 import { firstName, useHouse } from '../../store/house-store';
 import { totalsFor } from '../../store/money';
@@ -17,6 +19,7 @@ export default function HouseScreen() {
     isAdmin,
     balances,
     balancesOf,
+    bills,
     memberName,
     removeMember,
     makeAdmin,
@@ -31,7 +34,10 @@ export default function HouseScreen() {
 
   // Money that's still outstanding for someone, as a short warning line (or null if they're square).
   const moneyWarning = (userId: string, who: string) => {
-    const { owe, owed } = totalsFor(balancesOf(userId));
+    const purchases = totalsFor(balancesOf(userId));
+    const billMoney = billTotalsFor(userId, bills);
+    const owe = purchases.owe + billMoney.oweCents + billMoney.pendingCents;
+    const owed = purchases.owed + billMoney.owedCents;
     if (!owe && !owed) return null;
     const parts = [owe ? `owes ${formatCents(owe)}` : '', owed ? `is owed ${formatCents(owed)}` : ''].filter(Boolean);
     return `${who} still ${parts.join(' and ')}. Their balances stay visible after they leave, but it’s easier to settle up first.`;
@@ -64,7 +70,8 @@ export default function HouseScreen() {
     ]);
 
   const confirmLeave = () => {
-    const warning = totalsFor(balances).owe ? moneyWarning(currentUser.id, 'You') : null;
+    const mine = billTotalsFor(currentUser.id, bills);
+    const warning = totalsFor(balances).owe || mine.oweCents || mine.pendingCents ? moneyWarning(currentUser.id, 'You') : null;
     Alert.alert('Moving out?', [warning, `You’ll need a new invite code from ${adminFirst} to rejoin.`].filter(Boolean).join('\n\n'), [
       { text: 'Stay', style: 'cancel' },
       {
@@ -182,6 +189,9 @@ export default function HouseScreen() {
         )}
         <Button label="Log out" variant="ghost" icon="log-out-outline" onPress={logOut} />
       </View>
+      <AppText variant="caption" style={{ textAlign: 'center', marginTop: space.lg, color: colors.inkFaint }}>
+        Roomie v{APP_VERSION} · {APP_EDITION}
+      </AppText>
     </Screen>
   );
 }

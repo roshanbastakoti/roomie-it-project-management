@@ -56,3 +56,26 @@ export function addDays(iso: string, days: number) {
 
 // Days until the coming Sunday (bin night in a lot of Sydney councils is Sunday/Monday).
 export const daysUntilSunday = () => (7 - new Date().getDay()) % 7 || 7;
+
+// Same day n months later, clamped to the end of shorter months (31 Jan + 1 month = 28/29 Feb).
+export function addMonths(iso: string, months: number) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(y, m - 1 + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(d, lastDay));
+  return toISO(target);
+}
+
+// "Tue 2 Dec 2026"
+export function formatLongDate(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// A real calendar date written as YYYY-MM-DD (rejects 2026-02-30).
+export function isValidISODate(iso: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+}

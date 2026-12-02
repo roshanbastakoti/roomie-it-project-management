@@ -11,6 +11,7 @@ const icons: Record<string, [IconName, IconName]> = {
   home: ['home', 'home-outline'],
   chores: ['checkbox', 'checkbox-outline'],
   expenses: ['wallet', 'wallet-outline'],
+  bills: ['document-text', 'document-text-outline'],
   house: ['people', 'people-outline'],
 };
 
@@ -37,6 +38,7 @@ export default function TabLayout() {
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="chores" options={{ title: 'Chores' }} />
       <Tabs.Screen name="expenses" options={{ title: 'Expenses' }} />
+      <Tabs.Screen name="bills" options={{ title: 'Bills' }} />
       <Tabs.Screen name="house" options={{ title: 'House' }} />
     </Tabs>
   );

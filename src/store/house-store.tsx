@@ -30,12 +30,13 @@ import { Alert } from 'react-native';
 import { auth, db } from '../lib/firebase';
 import { prepareReceipt, type PreparedReceipt } from '../lib/receipt';
 import { addDays, daysFromToday } from './dates';
+import { sortBills, type BillInput, parseAmount } from './bills';
 import { balancesFor, type Balance } from './money';
-import type { Chore, Expense, House, Receipt, Settlement, User } from './types';
+import type { Bill, Chore, Expense, House, Receipt, Settlement, User } from './types';
 
 // All app data lives in Firebase:
 //   Auth       → accounts and passwords
-//   Firestore  → users, houses, invites, chores, expenses, receipts, settlements (shapes in types.ts)
+//   Firestore  → users, houses, invites, chores, expenses, receipts, settlements, bills (shapes in types.ts)
 // Every screen reads live snapshots, so a change on one phone shows up on the others in about a second.
 // Who may read or write what is enforced by firestore.rules, not just by the checks below.
 
@@ -45,6 +46,7 @@ const choresCol = collection(db, 'chores');
 const expensesCol = collection(db, 'expenses');
 const settlementsCol = collection(db, 'settlements');
 const receiptsCol = collection(db, 'receipts');
+const billsCol = collection(db, 'bills');
 const inviteRef = (code: string) => doc(db, 'invites', code);
 
 // Documents don't store their own id; it's added when they're read.
@@ -155,6 +157,8 @@ type HouseStore = {
   expenses: Expense[];
   settlements: Settlement[];
   balances: Balance[]; // current user vs everyone they share money with
+  bills: Bill[]; // household bills, newest first (v1.1)
+  billsError: string | null; // the bills listener failed (shown on the Bills tab)
 
   // These talk to the server and throw an Error with a readable message if they fail.
   signIn: (email: string, password: string) => Promise<User>;
@@ -183,6 +187,17 @@ type HouseStore = {
   confirmPayment: (settlementId: string) => void;
   rejectPayment: (settlementId: string) => void;
 
+  // Household bills (v1.1). Creator or payer edits/deletes; each housemate marks their own share;
+  // only the payer confirms, rejects or undoes a share.
+  addBill: (data: BillInput) => Promise<SaveResult>; // throws a readable Error if it fails
+  updateBill: (id: string, data: BillInput) => Promise<SaveResult>;
+  deleteBill: (id: string) => void;
+  markSharePaid: (billId: string) => void; // me: "I've paid my share"
+  cancelSharePaid: (billId: string) => void; // me: take that back
+  confirmShare: (billId: string, userId: string) => void; // payer: the money arrived
+  rejectShare: (billId: string, userId: string) => void; // payer: it hasn't arrived
+  undoShare: (billId: string, userId: string) => void; // payer: confirmed by mistake
+
   memberName: (userId: string) => string;
   userById: (userId: string) => User | undefined;
   balancesOf: (userId: string) => Balance[];
@@ -198,9 +213,21 @@ type HouseData = {
   chores: Chore[];
   expenses: Expense[];
   settlements: Settlement[];
-  loaded: Partial<Record<'house' | 'members' | 'chores' | 'expenses' | 'settlements', true>>; // first snapshot arrived
+  bills: Bill[];
+  billsError: string | null;
+  loaded: Partial<Record<'house' | 'members' | 'chores' | 'expenses' | 'settlements' | 'bills', true>>; // first snapshot arrived
 };
-const emptyHouse = (houseId: string): HouseData => ({ houseId, house: null, members: [], chores: [], expenses: [], settlements: [], loaded: {} });
+const emptyHouse = (houseId: string): HouseData => ({
+  houseId,
+  house: null,
+  members: [],
+  chores: [],
+  expenses: [],
+  settlements: [],
+  bills: [],
+  billsError: null,
+  loaded: {},
+});
 const NO_HOUSE = emptyHouse('');
 
 export function HouseProvider({ children }: { children: ReactNode }) {
@@ -240,7 +267,8 @@ export function HouseProvider({ children }: { children: ReactNode }) {
     const put = (patch: Partial<Omit<HouseData, 'houseId' | 'loaded'>>) =>
       setData((d) => {
         const base = d.houseId === houseId ? d : emptyHouse(houseId);
-        const loaded = { ...base.loaded, ...Object.fromEntries(Object.keys(patch).map((k) => [k, true])) };
+        const loadedKeys = Object.keys(patch).filter((k) => k !== 'billsError');
+        const loaded = { ...base.loaded, ...Object.fromEntries(loadedKeys.map((k) => [k, true])) };
         return { ...base, ...patch, loaded };
       });
     const warn = (what: string) => (e: Error) => console.warn(`[roomie] ${what} listener`, e);
@@ -255,11 +283,21 @@ export function HouseProvider({ children }: { children: ReactNode }) {
       onSnapshot(inHouse(choresCol), (s) => put({ chores: s.docs.map((d) => withId<Chore>(d)) }), warn('chores')),
       onSnapshot(inHouse(expensesCol), (s) => put({ expenses: s.docs.map((d) => withId<Expense>(d)) }), warn('expenses')),
       onSnapshot(inHouse(settlementsCol), (s) => put({ settlements: s.docs.map((d) => withId<Settlement>(d)) }), warn('settlements')),
+      onSnapshot(
+        inHouse(billsCol),
+        (s) => put({ bills: s.docs.map((d) => withId<Bill>(d)), billsError: null }),
+        (e) => {
+          warn('bills')(e);
+          // Still counts as loaded so the rest of the app works; the Bills tab shows the error.
+          put({ bills: [], billsError: friendlyError(e) });
+        },
+      ),
     ];
     return () => stops.forEach((stop) => stop());
   }, [houseId]);
-  const { house, members, chores, expenses, settlements, loaded } = houseId && data.houseId === houseId ? data : NO_HOUSE;
-  const houseLoaded = !!(loaded.house && loaded.members && loaded.chores && loaded.expenses && loaded.settlements);
+  const { house, members, chores, expenses, settlements, bills, billsError, loaded } =
+    houseId && data.houseId === houseId ? data : NO_HOUSE;
+  const houseLoaded = !!(loaded.house && loaded.members && loaded.chores && loaded.expenses && loaded.settlements && loaded.bills);
 
   // Wait for the saved session and profile only on launch, so the splash screen can send people
   // straight to the right place. After that, never blank the app (it would reset navigation).
@@ -307,6 +345,8 @@ export function HouseProvider({ children }: { children: ReactNode }) {
       expenses: houseExpenses,
       settlements,
       balances: balancesOf(me),
+      bills: sortBills(bills),
+      billsError,
 
       signIn: async (email, password) => {
         try {
@@ -474,11 +514,77 @@ export function HouseProvider({ children }: { children: ReactNode }) {
         inBackground('cancel the payment', deleteDoc(doc(settlementsCol, settlementId)));
       },
 
+      // ---------- Household bills (v1.1) ----------
+      // Shares change with arrayUnion/arrayRemove, so two housemates tapping at the same time
+      // never overwrite each other. firestore.rules checks each person only touches their own share.
+      addBill: async (input) => {
+        if (!currentUser || !house) throw new Error('Join a house first');
+        const amount = parseAmount(input.amountText);
+        if (amount === null) throw new Error('Enter the bill amount');
+        const batch = writeBatch(db);
+        batch.set(doc(billsCol), {
+          houseId: hid,
+          title: input.title.trim(),
+          description: input.description.trim(),
+          category: input.category,
+          amount,
+          billDate: input.billDate,
+          dueDate: input.dueDate,
+          paidBy: input.paidBy,
+          splitBetween: input.splitBetween,
+          pendingShares: [],
+          paidShares: [],
+          createdBy: me,
+          createdAt: new Date().toISOString(),
+        });
+        return commitOrQueue('save the bill', batch, 15_000);
+      },
+      updateBill: async (id, input) => {
+        const existing = bills.find((b) => b.id === id);
+        if (!existing || (existing.createdBy !== me && existing.paidBy !== me)) {
+          throw new Error('Only the person who added or paid this bill can edit it');
+        }
+        const amount = parseAmount(input.amountText);
+        if (amount === null) throw new Error('Enter the bill amount');
+        const changes: Record<string, unknown> = {
+          title: input.title.trim(),
+          description: input.description.trim(),
+          category: input.category,
+          billDate: input.billDate,
+          dueDate: input.dueDate,
+        };
+        // Money fields only change while nobody has paid (see moneyLocked in bills.ts).
+        if (!existing.paidShares.length && !existing.pendingShares.length) {
+          Object.assign(changes, { amount, paidBy: input.paidBy, splitBetween: input.splitBetween });
+        }
+        const batch = writeBatch(db);
+        batch.update(doc(billsCol, id), changes);
+        return commitOrQueue('save the bill', batch, 15_000);
+      },
+      deleteBill: (id) => {
+        const existing = bills.find((b) => b.id === id);
+        if (!existing || (existing.createdBy !== me && existing.paidBy !== me) || existing.paidShares.length) return;
+        inBackground('delete the bill', deleteDoc(doc(billsCol, id)));
+      },
+      markSharePaid: (billId) =>
+        inBackground('mark your share as paid', updateDoc(doc(billsCol, billId), { pendingShares: arrayUnion(me) })),
+      cancelSharePaid: (billId) =>
+        inBackground('update your share', updateDoc(doc(billsCol, billId), { pendingShares: arrayRemove(me) })),
+      confirmShare: (billId, userId) =>
+        inBackground(
+          'confirm the payment',
+          updateDoc(doc(billsCol, billId), { pendingShares: arrayRemove(userId), paidShares: arrayUnion(userId) }),
+        ),
+      rejectShare: (billId, userId) =>
+        inBackground('update the bill', updateDoc(doc(billsCol, billId), { pendingShares: arrayRemove(userId) })),
+      undoShare: (billId, userId) =>
+        inBackground('update the bill', updateDoc(doc(billsCol, billId), { paidShares: arrayRemove(userId) })),
+
       memberName: (userId) => people.find((u) => u.id === userId)?.name ?? 'Former housemate',
       userById: (userId) => people.find((u) => u.id === userId),
       balancesOf,
     };
-  }, [currentUser, house, houseLoaded, members, chores, expenses, settlements]);
+  }, [currentUser, house, houseLoaded, members, chores, expenses, settlements, bills, billsError]);
 
   if (!booted && !ready) return null;
 

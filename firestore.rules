@@ -8,6 +8,9 @@ rules_version = '2';
 //   - Every new purchase must come with a receipt photo (receipts/{expenseId}).
 //   - Only the payer edits or deletes a purchase; only the receiver confirms a payment.
 //   - Joining a house requires knowing its current invite code.
+//   - Bills (v1.1): any housemate adds one; only its creator or payer edits/deletes it; each person marks
+//     only their own share as paid; only the payer confirms, rejects or undoes a share; the amount, payer
+//     and split are locked once anyone has paid; a bill with confirmed payments can't be deleted.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -175,6 +178,87 @@ service cloud.firestore {
         && changedOnly(['status']) && request.resource.data.status == 'confirmed';
       // Either side can cancel a payment record.
       allow delete: if signedIn() && (resource.data.fromUser == me() || resource.data.toUser == me());
+    }
+
+    // ---------- bills (v1.1, IT Project Management version) ----------
+    // houseId, title, description, category, amount, billDate, dueDate, paidBy, splitBetween,
+    // pendingShares, paidShares, createdBy, createdAt
+    function isISODate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+
+    function validBill(d) {
+      return d.keys().hasOnly(['houseId', 'title', 'description', 'category', 'amount', 'billDate', 'dueDate',
+                               'paidBy', 'splitBetween', 'pendingShares', 'paidShares', 'createdBy', 'createdAt'])
+        && d.keys().hasAll(['houseId', 'title', 'description', 'category', 'amount', 'billDate', 'dueDate',
+                            'paidBy', 'splitBetween', 'pendingShares', 'paidShares', 'createdBy', 'createdAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.description is string && d.description.size() <= 300
+        && d.category in ['rent', 'electricity', 'gas', 'water', 'internet', 'other']
+        && d.amount is number && d.amount > 0 && d.amount <= 100000
+        && isISODate(d.billDate) && isISODate(d.dueDate) && d.dueDate >= d.billDate
+        && d.paidBy is string
+        && d.splitBetween is list && d.splitBetween.size() > 0 && d.splitBetween.size() <= 20
+        && d.pendingShares is list && d.paidShares is list
+        && d.createdBy is string && d.createdAt is string;
+    }
+
+    // Share lists only ever hold people in the split (never the payer), and nobody is both pending and paid.
+    function sharesConsistent(d) {
+      return d.splitBetween.hasAll(d.pendingShares) && d.splitBetween.hasAll(d.paidShares)
+        && !(d.paidBy in d.pendingShares) && !(d.paidBy in d.paidShares)
+        && !d.pendingShares.hasAny(d.paidShares);
+    }
+
+    function billFieldsKept(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /bills/{billId} {
+      allow read: if isMember(resource.data.houseId);
+
+      // Any housemate records a bill. The payer and everyone in the split must live in the house,
+      // and nobody has paid yet.
+      allow create: if isMember(request.resource.data.houseId)
+        && validBill(request.resource.data)
+        && request.resource.data.createdBy == me()
+        && houseData(request.resource.data.houseId).members.hasAll(request.resource.data.splitBetween)
+        && request.resource.data.paidBy in houseData(request.resource.data.houseId).members
+        && request.resource.data.pendingShares.size() == 0
+        && request.resource.data.paidShares.size() == 0;
+
+      allow update: if isMember(resource.data.houseId) && validBill(request.resource.data)
+        && sharesConsistent(request.resource.data) && (
+          // 1. Creator or payer edits the details. Shares can't change this way, and the money
+          //    fields (amount, payer, split) only change while nobody has paid or said they paid.
+          ((resource.data.createdBy == me() || resource.data.paidBy == me())
+            && billFieldsKept(['title', 'description', 'category', 'billDate', 'dueDate', 'amount', 'paidBy', 'splitBetween'])
+            && (billFieldsKept(['title', 'description', 'category', 'billDate', 'dueDate'])
+                || (resource.data.pendingShares.size() == 0 && resource.data.paidShares.size() == 0
+                    && houseData(resource.data.houseId).members.hasAll(request.resource.data.splitBetween)
+                    && request.resource.data.paidBy in houseData(resource.data.houseId).members)))
+
+          // 2. A housemate in the split says "I've paid my share" (adds only themselves to pending)…
+          || (billFieldsKept(['pendingShares'])
+              && me() in resource.data.splitBetween && me() != resource.data.paidBy
+              && !(me() in resource.data.paidShares) && !(me() in resource.data.pendingShares)
+              && request.resource.data.pendingShares.hasAll(resource.data.pendingShares)
+              && request.resource.data.pendingShares.size() == resource.data.pendingShares.size() + 1
+              && me() in request.resource.data.pendingShares)
+
+          // 3. …or takes it back (removes only themselves).
+          || (billFieldsKept(['pendingShares'])
+              && me() in resource.data.pendingShares
+              && !(me() in request.resource.data.pendingShares)
+              && resource.data.pendingShares.hasAll(request.resource.data.pendingShares)
+              && request.resource.data.pendingShares.size() == resource.data.pendingShares.size() - 1)
+
+          // 4. The payer confirms, rejects or undoes shares.
+          || (billFieldsKept(['pendingShares', 'paidShares']) && resource.data.paidBy == me())
+        );
+
+      // Creator or payer deletes a mistake, but not once payments have been confirmed (keeps the history honest).
+      allow delete: if isMember(resource.data.houseId)
+        && (resource.data.createdBy == me() || resource.data.paidBy == me())
+        && resource.data.paidShares.size() == 0;
     }
   }
 }
