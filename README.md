@@ -1,62 +1,71 @@
-# Roomie
+# Roomie – IT Project Management
 
-**Shared living, simplified.** Roomie is a mobile app for students in share houses. It lets housemates take turns on chores, split shared purchases and keep track of who owes whom.
+**Shared living, simplified.** Roomie is a mobile app for students in share houses. Housemates take turns on chores, split shared purchases, keep track of who owes whom and, from version 1.1, manage household bills such as rent, electricity and internet.
 
-ITC502 Mobile Development, Project 2: React Native implementation of the Figma prototype from Project 1.
+This repository is the **IT Project Management** version of Roomie (version **1.1.0**). It began as a copy of the Roomie app built for the Mobile Development subject. It adds one new feature, **Household Bills**, and the project-management documentation for the subject's Assessments 2 and 3.
 
-## Tech stack
+> The Mobile Development version is a separate project in a separate folder, with its own Git repository and its own Firebase project (`roomie-b59ac`). Nothing in this repository changes it. This version uses the Firebase project **`roomie-itpm-rgwgi`**.
 
 | | |
 |---|---|
-| Framework | Expo SDK 58, React Native 0.88 |
-| Language | TypeScript |
-| Navigation | Expo Router (built on React Navigation: Stack, Bottom Tabs, modals) |
-| Backend | Firebase Authentication + Cloud Firestore (live data shared between phones) |
+| Student | Roshan Bastakoti |
+| Subject | IT Project Management – Assessment 2 (final presentation) and Assessment 3 (project documentation and reflection) |
+| App version | 1.1.0 (see [CHANGELOG.md](CHANGELOG.md)) |
+| GitHub repository | `[TO ADD: repository URL once created – see docs/github-guide.md]` |
 
-### Dependencies used
-- `expo-router`, `react-native-screens`, `react-native-safe-area-context`: navigation
-- `@expo-google-fonts/inter`, `expo-font`: the Inter font from the Figma design
-- `@expo/vector-icons`: tab and UI icons
-- `firebase`: Firebase JS SDK (Auth and Firestore; works in Expo Go)
-- `@react-native-async-storage/async-storage`: keeps you logged in between launches
-- `expo-image-manipulator`: shrinks receipt photos before they're saved
-- `expo-image-picker`: receipt photos (camera or photo library)
-- `expo-clipboard`: copy a housemate's PayID
-- `expo-splash-screen`, `expo-status-bar`, `expo-linking`, `expo-constants`
+## What's in this repository
 
-## Firebase setup
-
-The app is connected to the Firebase project **roomie-b59ac** (Spark plan, free). The web app config is in `.env` (not committed; `.env.example` lists the keys).
-
-- **Authentication:** Email/Password enabled.
-- **Firestore:** default database, rules from `firestore.rules`.
-- After editing `firestore.rules`, publish with `npm run deploy:firebase` (asks you to log in to the Firebase CLI the first time).
-- `npm run seed` creates or resets the demo house (see below). It signs in as the demo accounts, so it needs no extra keys.
-
-Receipt photos are stored in Firestore as JPEG data URIs, so the project stays on the free Spark plan (Firebase Storage needs the paid Blaze plan). Each purchase is written as two documents in one batch:
-
-- `expenses/{id}`: what was bought, the amount, who paid, `splitBetween` (who shares the cost) and a ~160px `receiptThumb` for the list.
-- `receipts/{id}` (same id): the full photo (longest side up to 1600px, shrunk until it's under 700,000 characters; the rules cap it at 900,000, inside Firestore's 1 MiB document limit). It's only downloaded when someone opens the purchase.
-
-The rules refuse a new purchase without its receipt, and only the payer can change or delete either document.
-
-## How to run
-
-You need a current LTS version of Node.js, and the **Expo Go** app on your phone (or an iOS Simulator or Android emulator).
-
-```bash
-npm install
-npx expo start
+```
+Roomie-IT-Project-Management/
+├── src/                  the Expo / React Native app (TypeScript)
+│   ├── app/              screens; every file is a route (Expo Router)
+│   ├── components/       reusable UI (incl. components/bills.tsx – new in 1.1)
+│   ├── lib/              Firebase connection, receipts, notifications, app version
+│   └── store/            data model, Firestore store, money/bill/date logic
+├── __tests__/            Jest unit tests (bills, money, dates)
+├── scripts/              seed-demo.mjs (demo data + live rules check), test-rules.mjs (emulator rules tests)
+├── docs/                 project-management and technical documentation (start at docs/README.md)
+├── presentation/         Assessment 2 slides (.pptx) and speaker notes
+├── assets/               app icon and splash images
+├── firestore.rules       security rules (who can read/write what)
+├── firebase.json, .firebaserc, firestore.indexes.json   Firebase CLI config (project roomie-itpm-rgwgi)
+├── app.json              Expo app config (slug roomie-itpm, version 1.1.0)
+├── CHANGELOG.md
+└── README.md
 ```
 
-Scan the QR code with the iPhone Camera (or with Expo Go on Android). Your phone and computer must be on the same network. If they can't connect (for example on university Wi-Fi), use `npm start`, which goes through a tunnel.
+## Features
 
-On a physical iPhone, Expo Go (57 and later) only opens the project when Expo Go and the Expo CLI on the computer are signed in to the same Expo account. Run `npx expo login` on the computer, and on every iPhone that will open the app, tap the account icon in Expo Go and sign in to that same account. Android phones don't need this (yet). The Expo account only serves the app; inside Roomie, each person still logs in with their own Roomie account.
+**Existing features (from the Mobile Development version, kept unchanged)**
+- Sign up and log in (Firebase Authentication, email and password). You stay logged in between launches.
+- Create a house (you become its admin) or join one with a 6-character invite code.
+- Chores that happen once, weekly or fortnightly, with a turn rotation. Reminders arrive the evening before and on the morning of the due day.
+- Purchases with a receipt photo, split equally between the housemates you choose.
+- A running balance with each housemate and Settle up (PayID copy button; the receiver confirms the payment arrived).
+- Admin tools: make someone admin, remove a housemate, generate a new invite code.
 
-If `npm install` reports a peer-dependency conflict, run `npm install --legacy-peer-deps`.
+**New in 1.1.0: Household Bills**
+- Add a bill with a type (rent, electricity, gas, water, internet, other), title, notes, amount, bill date and "pay your share by" date.
+- Choose who paid the provider (any housemate) and who shares the cost. It's split equally in whole cents, and the payer covers any leftover cents.
+- See each person's share and status: **owes → says they paid → paid**. Only the payer confirms.
+- See open bills, overdue bills, what you owe, what you're owed, and a history of paid-off bills.
+- "Add next month's bill" copies a bill forward a month.
+- Home screen card, notifications and due-date reminders for bills.
+- Firestore security rules restrict access to housemates, validate every field, lock the amount and split once anyone has paid, and stop people changing someone else's share.
 
-### Demo accounts
-`npm run seed` creates a sample house called "RoshanHome" (invite code `RSH482`).
+Bills are settled bill by bill, separately from purchase balances, so the same money is never counted twice. Roomie only records payments; it never moves money.
+
+## Quick start
+
+You need Node.js (LTS; developed with v24) and the **Expo Go** app (SDK 58) on a phone, or an iOS Simulator / Android emulator.
+
+```bash
+npm install --legacy-peer-deps     # the flag avoids a known web-only peer-dependency conflict
+cp .env.example .env               # then fill in the Firebase web config (see docs/technical-documentation.md §5)
+npx expo start                     # scan the QR code with Expo Go
+```
+
+Demo data: `npm run seed` creates the demo house **RoshanHome** (invite code `RSH482`) in the IT PM Firebase project:
 
 | Email | Password | Role |
 |---|---|---|
@@ -64,44 +73,29 @@ If `npm install` reports a peer-dependency conflict, run `npm install --legacy-p
 | mek@gmail.com | 123456 | Housemate |
 | zing@gmail.com | 123456 | Housemate |
 
-To restore the sample data, run `npm run seed` again. It also moves anyone who joined the demo house back to "no house".
+These are demo accounts in a test project, not real people's accounts.
 
-## Project structure
+## Checks
 
-```
-assets/            app icon and splash image
-src/
-  app/             screens: each file is a route (Expo Router)
-    index.tsx        Splash
-    login.tsx        Login
-    signup.tsx       Sign up
-    house-setup.tsx  Create or join a house
-    (tabs)/          Home · Chores · Expenses · House
-    expense/[id].tsx Purchase detail
-    settle/[userId].tsx  Settle up
-    chore-form.tsx, expense-form.tsx, payid-form.tsx   modal forms
-  components/      reusable UI (Button, Card, Field, Avatar, rows, receipt picker, form sheet)
-  lib/             Firebase connection and receipt photo helper
-  store/           data model, app state (Firestore), money and date helpers
-firestore.rules    who can read and write what
-scripts/           seed-demo.mjs (demo house)
-  theme.ts         colours, fonts and spacing from the Figma file
+```bash
+npm test               # Jest unit tests (28 tests)
+npm run typecheck      # TypeScript
+npm run lint           # ESLint (expo lint)
+npm run test:rules     # Firestore security-rules tests on the local emulator (needs Java 21+)
+npm run seed           # resets demo data and runs a live rules self-check (10 checks)
 ```
 
-## Current status (Project 2 milestone)
+Test results are in [docs/testing-report.md](docs/testing-report.md).
 
-**Done**
-- Splash and Login screens, plus Sign up, with stack navigation
-- Create a house or join one with a 6-character invite code
-- Four bottom tabs: Home, Chores, Expenses, House
-- Chores that repeat once, weekly or fortnightly and pass to the next person when ticked
-- Purchases with a receipt photo, split equally between the housemates you choose
-- **Clickable purchase cards** that open a detail screen
-- A running balance with each housemate, plus Settle up with a PayID copy button and payment confirmation
-- Admin tools: make someone admin, remove a housemate, generate a new invite code
-- UI matches the Figma design (colours, Inter font, spacing) using shared components
+## Documentation
 
-**Next (final project)**
-- Firebase Auth and Firestore, so housemates share live data across phones
-- Receipt photos stored in Firestore (full photo plus a list thumbnail)
-- Chore-day reminders with `expo-notifications`
+Start at **[docs/README.md](docs/README.md)**. It maps every assessment requirement to the file that covers it.
+
+## Security
+
+- `.env` holds the Firebase **web** config and is not committed. This config identifies the project but isn't a secret; access is controlled by `firestore.rules`.
+- No service-account keys or admin credentials are used or stored anywhere in this project.
+
+## Licence
+
+MIT (see [LICENSE](LICENSE)).

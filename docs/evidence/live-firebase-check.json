@@ -1,0 +1,68 @@
+{
+  "project": "roomie-itpm-rgwgi",
+  "ranAt": "2026-12-02T02:21:25.915Z",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "check": "Mek confirms his own electricity share",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Mek marks Zing’s share as paid",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Mek (not creator/payer) edits the rent amount",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Roshan changes the rent amount after a payment",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Roshan deletes the rent bill after a confirmed payment",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Zing adds a bill with a negative amount",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Zing adds a bill due before its bill date",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Zing splits a bill with someone outside the house",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Zing adds a bill with an unknown category",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    },
+    {
+      "check": "Roshan adds himself to the paid list of his own bill",
+      "expected": "denied",
+      "outcome": "denied",
+      "pass": true
+    }
+  ]
+}

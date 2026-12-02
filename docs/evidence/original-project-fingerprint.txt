@@ -1,0 +1,69 @@
+Original Mobile Development project verification
+Path: Second Trimester/Mobile Development/Roomie/RoomieApp
+Fingerprint taken before any work: 2026-12-02 (start of session); re-checked: 2026-12-02 13:26 AEDT
+Method: SHA-256 of every file except node_modules/.git/.expo, plus 'git status --porcelain' and HEAD
+Result: files identical (63 files), git state identical, .firebaserc default = roomie-b59ac (unchanged)
+
+--- SHA-256 manifest (after) ---
+18c8b4bd5873ad6bd7422b06fdc4e23386f746b76374d53c26b603050fbc31ff  ./.env.example
+d899ab96a9de3f16b39eb7d5947b8047595c97faada329897d0f1fc68157cae8  ./.firebaserc
+838785c9c40a05fb928c4f955c1db191baea8f7dcfb2b5c7eaee420d2bb0a113  ./.gitignore
+c1d8719e89e98d4192f87bc9f679e716b8a3955d781a4e1e7d87ad9867907a8c  ./.vscode/settings.json
+b7d381dd55800d242252e8bf89a40b026586d254e34908210931bc35582396a3  ./AGENTS.md
+fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4  ./LICENSE
+66b68a75098748360d6ce7b9d702d323ba075453b5c8dd31d27ce60034ba521f  ./README.md
+cd47fba33eab3fd9009fc53242c475e470a00d6a96ef7231e3275a4d7f50349d  ./app.json
+fb139c2dee362ebf2070e23b96da6fc0d43f8492de38b8af1fd7223e19b5861d  ./assets/android-icon-background.png
+9e3d0315a33c6799de601dd34cd8bf8cc3a8d16f3bf75592baec2ceb7240b391  ./assets/android-icon-foreground.png
+6371fc2c12e33ad2215a86c281db3d682a81bebe7c957a842c13b8bf00cceb83  ./assets/android-icon-monochrome.png
+a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba  ./assets/favicon.png
+119462bb78eb240a65c869fc067ee599639b3cb5a41953f25c07b17d2a8c7e0f  ./assets/icon.png
+5f4c0a732b6325bf4071d9124d2ae67e037cb24fcc9c482ef82bea742109a3b8  ./assets/splash-icon.png
+6ea734f0e3f5b7c3c5720b3c467695516b14935724a78386b8534abc2959da12  ./eslint.config.js
+07849f188eb71aa574d7f6e4ce4ea093c261a692a3a6ffa87ca2555036a9e2ab  ./firebase.json
+0e80fd0083cd41fee7f69dcdf002bc3a45da243ab1b3c39b37843e386f3d7e64  ./firestore-debug.log
+6742255415c36daf631b52f233039190af819205cc41fa58d07dd7d9e180c2b9  ./firestore.indexes.json
+84a4aa3201d715fa1f91902865a0e1c3767937da7003320af3bc0636969c3cdf  ./firestore.rules
+0ca74e99d7025538b4a3185a7b1ccc0f4c6546d454a81708ff9a1db59691e7b2  ./package-lock.json
+f7e7b0782c10fa10e20a7981e4761cb55bf8228dd782a1566b9d25100b31bb88  ./package.json
+152a1da32ea9b7bbb19645074a3a56a6842f14d76dbd1298b8a3092234aa0497  ./scripts/demo-receipts/demo-e1-thumb.jpg
+9424900adc9eb040bd3fa38ec9738750bf6d574d645050c913490a94f41e429d  ./scripts/demo-receipts/demo-e1.jpg
+3530778af00ddd44ea795e51d079aba6d35bb5cc47512d5c5de985002a5edd97  ./scripts/demo-receipts/demo-e2-thumb.jpg
+86828d563dae51c2010b885b47f9633e3adc1977d0df9e28dbfb2e8b1098cbc5  ./scripts/demo-receipts/demo-e2.jpg
+49e7f05d97b2c20fd1d77feff05ebd39e313f45c0660f2877ffdccad0ca02d95  ./scripts/demo-receipts/demo-e3-thumb.jpg
+dbd01b14220394eaacdeacc1285f7855c25ee08165e9b31177c678235812a584  ./scripts/demo-receipts/demo-e3.jpg
+361d336719af9e655217dee8bbd049019433081c3f716b7335d221b32e9becd3  ./scripts/demo-receipts/demo-e4-thumb.jpg
+cd8f1e201187696b3d4779c2cdf323b33822a8504d6d48cd8f10a30f4a131b1e  ./scripts/demo-receipts/demo-e4.jpg
+7a80fa4a8267ed5fe775006c2bcc2c29cbb9783604fbfe2690d0224f013eb760  ./scripts/receipt-viewer.html
+72ca72e7cff7fbb213252b8b0217e311bb49d8a5e1f2fe7aae146df64a232830  ./scripts/seed-demo.mjs
+105cdc6b4bf12400dd361f6e3c6074fa431ca22866a63e3e81ca34123eb9a929  ./src/app/(tabs)/_layout.tsx
+13751a91dea861481c3c0a9384a852ea301d693c2e497e11ccd74f551dee354b  ./src/app/(tabs)/chores.tsx
+3054e0d1a03e27fa5b9b92c4e83181e345d01cb6fc9704e836ebb8d45f39ba8e  ./src/app/(tabs)/expenses.tsx
+84353b83f3b61f005f924cdcc3bd99fa2fb7f5b2a6786c4b3f5496a758a6e2f1  ./src/app/(tabs)/home.tsx
+5c0e7ac6ee3142b8636038327fad9de4c7d2a1b0c1424fe1e3a3050e4e4600ee  ./src/app/(tabs)/house.tsx
+6548ec23a3c2038ed28f3d031572fb8cdb697548cef78b4614023fcb755ca1bf  ./src/app/_layout.tsx
+df3340ede41b9be518df4d2156e961d3ba92edbad2db3106587ef939f728f8fc  ./src/app/chore-form.tsx
+1ec8dee4641b558cf35b285633031a835391dc3d63b8228332e20b9b0096a0b8  ./src/app/expense-form.tsx
+bb2546ec1c475b8d5cd7fedb6049fc3af7a084181b4a234fe58362edb7d6158d  ./src/app/expense/[id].tsx
+6c640c8272061fe2f9a72b2e0f3670de2c4496d79cbf9743c9b766a265dc02a7  ./src/app/house-setup.tsx
+281e8d692b96ed3bc6b43076dbdccc487c3518514ca573cb3890bd4074fdcf95  ./src/app/index.tsx
+627967d43cc2702dc6563512e2e42735718acab3e79e7e00d254b94c312c3200  ./src/app/login.tsx
+d35d7c199886696d51da2a9e95129aee2839305488925c94b27ef46c9047bd44  ./src/app/payid-form.tsx
+966408b67358d90ea551ef2af7997c3ebd06810c4917139d4e3ffab568fc4344  ./src/app/settle/[userId].tsx
+91a3794ea0e428ecfc4c5b7d9ac7cf3d12a382b34b6091ff1a366cf2614ad78d  ./src/app/signup.tsx
+f0c6101ab0c32f6f5c7a53600f142b8673b732dee917c51d3b86075fa3857577  ./src/components/balances.tsx
+bd183436ef0c747e5ebd2b2ec8d97e7942db53bbaec274f566ee24096881bcf8  ./src/components/form-sheet.tsx
+f99f81c770c7eb8d788e683fa79e9eea11ca8f51f3839a0bce9dbed593faea4d  ./src/components/receipt-picker.tsx
+9355313760c14dc77fa17e86aababe1941d3f8fe5093ab13cc1ebc179e82f440  ./src/components/rows.tsx
+4f5b1230a0d7549f09adf239354b00a1a3dd49420ca34c560788885012b2b9f0  ./src/components/ui.tsx
+c6182098c1b8cae5a9bd65c90c69bf16e1388f8f7f4c7a43dc106dd232152e2b  ./src/lib/firebase-auth-rn.d.ts
+643d3b52fca3522d80d25d8171566afd28b965b5644fc877c711f6280d33e904  ./src/lib/firebase.ts
+fcc1dc1f64f56e48d22cda9221322705615f527578672cd7e1172c6b73f74cff  ./src/lib/notifications.ts
+f88754e876d0631f8bba759c246b832e128c9a16b83b26b1e9b1ee1c8028166c  ./src/lib/receipt.ts
+3599d224b2570b0ebea3051c4fc610443da7a0c5363ca0ea67019080eb4408da  ./src/store/dates.ts
+c4d82f042c775ddabb56dde21e1264b692bd72074822b2b2f61655e3fc921830  ./src/store/house-store.tsx
+e36304786293d0349d7a854faa3e16d0847b220a5dda4d94b0b4619ffc87a490  ./src/store/money.ts
+ca42b6267d2614ba648f685170be5ee83c442738c8ea7a742ea88c797b0bc1df  ./src/store/types.ts
+a8b70f67775fe073b463e6fc66c0c8515f955fad802e1b4ad60b28b003a59092  ./src/store/use-activity-alerts.ts
+90d2267d379f544d657a5d7c1ccb15e8fee0588a9113bb6b7a68deab0bdce135  ./src/theme.ts
+712583ff9cdb4b4e4f9b000a4a56d68db8dc1921cbfbc36d490a3a9f2be3dd72  ./tsconfig.json

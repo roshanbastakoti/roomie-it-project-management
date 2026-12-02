@@ -1,0 +1,8 @@
+Final verification – 2026-12-02 13:37 AEDT
+== npm run typecheck
+PASS (0 errors)
+== npm run lint
+PASS (0 errors, 0 warnings)
+== npm test
+Test Suites: 2 passed, 2 total
+Tests:       28 passed, 28 total
