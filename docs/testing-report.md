@@ -1,6 +1,6 @@
 # E. Testing and Quality Assurance Report
 
-**Project:** Roomie – IT Project Management · **Version tested:** 1.1.0 (commit `ab6a5d5` and later) · **Tester:** Roshan Bastakoti (automated runs on 2 Dec 2026 carried out with an AI coding assistant) · **Date:** 2 December 2026
+**Project:** Roomie – IT Project Management · **Version tested:** 1.1.0 (the “Add Household Bills feature” commit and later) · **Tester:** Roshan Bastakoti (automated runs on 2 Dec 2026 carried out with an AI coding assistant) · **Date:** 2 December 2026
 
 > Only tests that were **actually run** have a result. Tests not yet run are marked **NOT RUN** with the reason. Raw output is in [`docs/evidence/`](evidence/).
 
@@ -76,7 +76,7 @@ Run on 2 Dec 2026 against the **IT PM Firebase project `roomie-itpm-rgwgi`** wit
 
 | ID | Attempt | Result |
 |---|---|---|
-| LS-01 | Mek confirms his own electricity share | PASS (denied) |
+| LS-01 | Mek confirms their own electricity share | PASS (denied) |
 | LS-02 | Mek marks Zing's share as paid | PASS (denied) |
 | LS-03 | Mek (not creator or payer) edits the rent amount | PASS (denied) |
 | LS-04 | Roshan changes the rent amount after a payment | PASS (denied) |
@@ -85,7 +85,7 @@ Run on 2 Dec 2026 against the **IT PM Firebase project `roomie-itpm-rgwgi`** wit
 | LS-07 | Zing adds a bill due before its bill date | PASS (denied) |
 | LS-08 | Zing splits a bill with someone outside the house | PASS (denied) |
 | LS-09 | Zing adds a bill with an unknown category | PASS (denied) |
-| LS-10 | Roshan adds himself to the paid list of his own bill (double counting) | PASS (denied) |
+| LS-10 | Roshan adds themselves to the paid list of their own bill (double counting) | PASS (denied) |
 
 ## 5. Security testing: emulator suite (written, NOT RUN)
 
@@ -150,7 +150,7 @@ Record the result here: `[TO COMPLETE: date, passed / 52]`
 | SEP-01 | Original folder files unchanged (SHA-256 of 63 files, before vs after) | PASS |
 | SEP-02 | Original `git status` and HEAD unchanged | PASS |
 | SEP-03 | Original `.firebaserc` and `.env` still point to `roomie-b59ac` | PASS |
-| SEP-04 | New project has its own Git repo with no remote | PASS |
+| SEP-04 | New project has its own Git repo with no remote (at test time, 2 Dec; it was later published to its own GitHub repository, never the Mobile Development one) | PASS |
 | SEP-05 | New project's `.firebaserc`, `.env` and deploy script point only to `roomie-itpm-rgwgi`; all deploys logged `Deploying to 'roomie-itpm-rgwgi'` | PASS |
 | SEP-06 | New project installs and builds independently (`npm ci`, `tsc`, bundle export) | PASS |
 | SEP-07 | Different Expo slug and bundle IDs (`roomie-itpm`, `com.roshanbastakoti.roomie.itpm`) | PASS |

@@ -1,40 +1,18 @@
 # GitHub Repository Guide
 
-**Repository link:** `[TO ADD: https://github.com/<your-username>/<repo-name> once created]`
+**Repository:** https://github.com/roshanbastakoti/roomie-it-project-management (public, branch `main`)
 
-> The repository has **not** been created or uploaded yet. Nothing has been pushed. Create it only when you're ready, using the steps below.
+## 1. What the repository contains
 
-## 1. Current state
+- The complete source code of Roomie 1.1.0, including the Household Bills feature, with its full Git history. The first commit, `Baseline: copy of Roomie (Mobile Development)`, is the starting point copied from the Mobile Development app on 2 December 2026. Every change after it belongs to this IT Project Management increment.
+- All project documentation in `docs/`, and the Assessment 2 presentation in `presentation/`.
+- Test code (`__tests__/`, `scripts/test-rules.mjs`) and test evidence (`docs/evidence/`).
 
-- The project folder is already a Git repository (branch `main`). It has its own history, starting with `b1ea5a4 Baseline: copy of Roomie (Mobile Development)`.
-- It has **no remote**, so it can't push to the Mobile Development repository (`github.com/roshanbastakoti/roomie`) by accident.
+Nothing secret is stored in the repository:
 - `.gitignore` excludes `node_modules/`, `.env`, `.expo/`, Firebase debug logs, service-account files and `.vscode/`.
+- The Firebase web configuration lives only in a local `.env` file; `.env.example` lists the keys without values.
 
-## 2. Create the repository
-
-**Option A – GitHub website**
-1. Go to github.com → **New repository**.
-2. Name it, e.g. `roomie-it-project-management`. Choose Public or Private (check what your lecturer needs access to).
-3. **Don't** add a README, .gitignore or licence (the project already has them).
-4. Then, in the project folder:
-   ```bash
-   git remote add origin https://github.com/<your-username>/roomie-it-project-management.git
-   git push -u origin main
-   ```
-
-**Option B – GitHub CLI**
-```bash
-gh repo create roomie-it-project-management --private --source . --remote origin --push
-```
-
-**Before pushing, check that no secrets are staged:**
-```bash
-git ls-files | grep -E "\.env$|adminsdk|serviceAccount" || echo "OK – no secrets tracked"
-```
-
-If the lecturer needs access to a private repository: Settings → Collaborators → add their GitHub username `[TO COMPLETE]`.
-
-## 3. Recommended repository structure
+## 2. Repository structure
 
 ```
 roomie-it-project-management/
@@ -53,9 +31,7 @@ roomie-it-project-management/
 └── presentation/            ← Assessment 2 slides and speaker notes
 ```
 
-Optional: add a GitHub Release `v1.1.0` (Releases → Draft new release → tag `v1.1.0`) and attach the presentation `.pptx`.
-
-## 4. Accessing project files
+## 3. Finding project files
 
 | Looking for… | Go to |
 |---|---|
@@ -64,15 +40,16 @@ Optional: add a GitHub Release `v1.1.0` (Releases → Draft new release → tag 
 | Presentation | `presentation/final-presentation.pptx` and `presentation/speaker-notes.md` |
 | Test evidence | `docs/evidence/` |
 | The new feature's code | `src/app/(tabs)/bills.tsx`, `src/app/bill/[id].tsx`, `src/app/bill-form.tsx`, `src/store/bills.ts`, `src/components/bills.tsx`, `firestore.rules` (bills section) |
+| History of the work | the repository's Commits page, or `git log` |
 
-## 5. Running the application from GitHub
+## 4. Running the application from GitHub
 
 ```bash
-git clone https://github.com/<your-username>/roomie-it-project-management.git
+git clone https://github.com/roshanbastakoti/roomie-it-project-management.git
 cd roomie-it-project-management
 npm ci --legacy-peer-deps
 cp .env.example .env          # fill in the Firebase web config (ask the owner, or use your own project – see technical docs §5)
 npx expo start
 ```
 
-A marker who doesn't have the `.env` values can still read the code, run `npm test`, and run `npm run test:rules` (offline emulator, no Firebase account needed).
+A reader without the `.env` values can still read the code, run `npm test`, and run `npm run test:rules` (offline emulator, no Firebase account needed).

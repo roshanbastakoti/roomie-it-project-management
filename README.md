@@ -11,7 +11,7 @@ This repository is the **IT Project Management** version of Roomie (version **1.
 | Student | Roshan Bastakoti |
 | Subject | IT Project Management – Assessment 2 (final presentation) and Assessment 3 (project documentation and reflection) |
 | App version | 1.1.0 (see [CHANGELOG.md](CHANGELOG.md)) |
-| GitHub repository | `[TO ADD: repository URL once created – see docs/github-guide.md]` |
+| GitHub repository | https://github.com/roshanbastakoti/roomie-it-project-management |
 
 ## What's in this repository
 

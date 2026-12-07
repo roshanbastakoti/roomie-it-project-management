@@ -60,5 +60,4 @@ Search all files for `[TO COMPLETE` to find every placeholder. The main ones are
 3. Presentation reflection, written after presenting (reflection §6)
 4. Lecturer names, presentation and submission dates, AI-use statement
 5. Running the emulator suite (Java 21), on-device tests and UAT; recording the results in testing-report §5–7
-6. Screenshots of the Bills screens for slide 7; the GitHub link for slide 13
-7. Confirming the week-to-date mapping in the project plan
+6. Confirming the week-to-date mapping in the project plan

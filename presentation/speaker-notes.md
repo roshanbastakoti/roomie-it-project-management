@@ -4,11 +4,9 @@
 
 ## Before you present
 
-1. **Replace the two "ADD SCREENSHOT" boxes on slide 7.** Run `npm run seed`, open the app on your iPhone, log in as `roshan@gmail.com` (password `123456`), and screenshot the **Bills** tab and the **Electricity** bill. In PowerPoint, insert each picture over its dashed box and delete the box.
-2. On slide 13, replace `[add link once created]` with the GitHub link (or delete the line).
-3. If you've since run the emulator tests or the UAT, update slide 9 (and the notes).
-4. Check the slides fit **5–7 minutes**: rehearse 2–3 times with a timer.
-5. For a live demo (optional, ~30 s on slide 7):
+1. If you've since run the emulator tests or the UAT, update slide 9 (and the notes).
+2. Check the slides fit **5–7 minutes**: rehearse 2–3 times with a timer.
+3. For a live demo (optional, ~30 s on slide 7):
    - Turn on the iPhone hotspot and run `npm run seed` the same day.
    - In the project folder, run `npx expo start` (or `npm start` for the tunnel).
    - Make sure Expo Go and the CLI are signed in to the same Expo account.
@@ -74,9 +72,9 @@
 
 ## Slide 7 – Solution implementation: Household Bills (~45 s)
 
-> Here's the new feature. Take the example from my brief: a **$120 electricity bill** that Roshan paid, split three ways. Each share is **$40**. Roshan's own share counts as paid because he paid the whole bill, so he's **owed $80**, and Mek and Zing **owe $40 each**.
+> Here's the new feature. Take the example from my brief: a **$120 electricity bill** that Roshan paid, split three ways. Each share is **$40**. My own share counts as paid because I paid the whole bill, so I'm **owed $80**, and Mek and Zing **owe $40 each**.
 > Every share has **exactly one status**: owes, says they paid, or paid. Mek taps "I've paid my share", and **only Roshan, the payer, can confirm it**. Because a share is only ever in one state, and bills are settled separately from purchases, **nothing is counted twice**.
-> Unlike purchases, bills need no receipt, have a bill date and a due date, the payer can be any housemate, and there are reminders and a history.
+> Unlike purchases, bills need no receipt, have a bill date and a due date, the payer can be any housemate, and there are reminders and a history. On the right is **one bill from start to finish**: I add it, housemates get a notification and reminders, Mek says they've paid, and I confirm.
 
 *Optional live demo (~30 s):* log in as `mek@gmail.com` → Bills → Electricity → **I've paid my $40.00 share**. Then log out, log in as `roshan@gmail.com` → Bills → **Got it**.
 
@@ -88,7 +86,7 @@
 ## Slide 9 – Testing and outcomes (~35 s)
 
 > Testing. **28 automated unit tests pass**, including the $120 example and rounding cases like $100 split three ways.
-> Against the live Firebase project, **ten forbidden actions were all refused**, such as Mek confirming his own payment or a negative amount.
+> Against the live Firebase project, **ten forbidden actions were all refused**, such as Mek confirming their own payment or a negative amount.
 > And all **63 files of my original Mobile Development app were verified unchanged**.
 > To be honest about the gaps: a fuller **52-check emulator suite is written but needs Java 21** to run, and **on-device user acceptance testing** of Bills is still to do.
 

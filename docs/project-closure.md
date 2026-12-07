@@ -15,9 +15,9 @@
 | Automated tests | Delivered | 28 unit tests pass; 52-check emulator suite written (not run) |
 | Project documentation A–F | Delivered | `docs/` |
 | Technical documentation and user guide | Delivered | `docs/technical-documentation.md`, `docs/user-guide.md` |
-| Assessment 2 presentation and speaker notes | Delivered (screenshots to add) | `presentation/` |
+| Assessment 2 presentation and speaker notes | Delivered | `presentation/` |
 | Professional reflection | Draft (personal sections to complete) | `docs/professional-reflection.md` |
-| GitHub repository | Not yet created | `docs/github-guide.md` |
+| GitHub repository | Delivered | https://github.com/roshanbastakoti/roomie-it-project-management |
 
 ## 2. Project outcomes
 
@@ -43,12 +43,10 @@
 |---|---|---|---|
 | 1 | Emulator rules suite (52 checks) not run: needs Java 21 | Roshan | Install JDK 21, run `npm run test:rules`, record the result in testing-report §5 |
 | 2 | On-device testing and UAT of Bills not done | Roshan | Run MT-01–14 and UAT-01–06 on the iPhone; record the results |
-| 3 | No app screenshots of the Bills screens | Roshan | Capture them on the phone; add them to slides 6–7 |
-| 4 | Peer feedback responses and reflection personal sections | Roshan | Complete the `[TO COMPLETE]` placeholders |
-| 5 | GitHub repository not created | Roshan | Follow `docs/github-guide.md` |
-| 6 | 7 Expo packages one patch release behind | — | Accepted; upgrade after submission with `npx expo install --fix` |
-| 7 | A payer who moves out leaves unconfirmable shares | — | Future: let the admin reassign or close the bill |
-| 8 | 21 npm audit advisories in dependencies (same as 1.0.0) | — | Review after submission; most are in development tooling |
+| 3 | Peer feedback responses and reflection personal sections | Roshan | Complete the `[TO COMPLETE]` placeholders |
+| 4 | 7 Expo packages one patch release behind | — | Accepted; upgrade after submission with `npx expo install --fix` |
+| 5 | A payer who moves out leaves unconfirmable shares | — | Future: let the admin reassign or close the bill |
+| 6 | 21 npm audit advisories in dependencies (same as 1.0.0) | — | Review after submission; most are in development tooling |
 
 ## 5. Lessons learned
 

@@ -125,6 +125,6 @@ Existing (FR-E) requirements are carried over from Roomie 1.0.0. New (FR-B) requ
 | Automated tests and evidence | `__tests__/`, `scripts/`, `docs/evidence/` | Done (emulator suite pending Java 21) |
 | Project plan, risk, stakeholder, testing, closure docs | `docs/` | Done |
 | Technical documentation and user guide | `docs/technical-documentation.md`, `docs/user-guide.md` | Done |
-| Assessment 2 presentation and speaker notes | `presentation/` | Done (app screenshots to add) |
+| Assessment 2 presentation and speaker notes | `presentation/` | Done |
 | Assessment 3 professional reflection | `docs/professional-reflection.md` | Draft with `[TO COMPLETE]` placeholders |
-| GitHub repository | — | Ready to create; not created (needs the student's approval) |
+| GitHub repository | https://github.com/roshanbastakoti/roomie-it-project-management | Done |

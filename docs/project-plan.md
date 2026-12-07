@@ -7,7 +7,7 @@
 > - **R (Retrospective plan):** the plan as reconstructed now; the work happened, but the exact dates aren't evidenced.
 > - **P (Planned):** not done yet.
 >
-> **Week mapping (assumption, please confirm):** the "Week 10 Lab Activity" files are dated Wed 18 Nov 2026, so Week 10 is taken as 16–22 Nov. Weeks are counted back from there with no mid-trimester break. `[TO COMPLETE: correct the dates if the trimester calendar differs]`
+> **Week mapping (assumption):** the "Week 10 Lab Activity" files are dated Wed 18 Nov 2026, so Week 10 is taken as 16–22 Nov. Weeks are counted back from there with no mid-trimester break. `[TO COMPLETE: correct the dates if the trimester calendar differs]`
 
 ## 1. Methodology
 
@@ -21,7 +21,7 @@ Why Agile: in the Week 4 methodology activity (8 Oct 2026, evidence: `Flip_Time_
 | Shopping list removed from scope (13 Oct) | Handover notes / memory | Backlog item removed to protect the core features |
 | Local storage first, then Firebase | Git history (Nov 11), Firebase work from 18 Nov | MVP with local data, then a backend iteration |
 | Receipts moved from Firebase Storage to Firestore (25 Nov) | Handover notes, `src/lib/receipt.ts` | Avoided the paid Blaze plan (a cost risk) without dropping the feature |
-| Bills added as the new IT PM increment (2 Dec) | This repository, commit `ab6a5d5` | A new increment built on a working product |
+| Bills added as the new IT PM increment (2 Dec) | This repository, commit “Add Household Bills feature (v1.1.0)” | A new increment built on a working product |
 
 How Agile was applied in practice (solo adaptation):
 
@@ -53,7 +53,7 @@ How Agile was applied in practice (solo adaptation):
 | **9** (9 – 15 Nov) | Commit history pushed to GitHub with README; Mobile Dev Project 2 presentation; **IT PM risk worksheet** (10 risks, scores, responses) | **M3: MVP in version control (11 Nov)**; risk register v1 | Git commits 11 Nov; `Roomie_App_Risk_Management_Response_Form.docx` 11 Nov; Project 2 guidelines 11 Nov | A |
 | **10** (16 – 22 Nov) | Firebase project `roomie-b59ac`; Auth + Firestore replace the local store; security rules; seed script; Week 10 lab (AppSheet app testing) | **M4: Live shared data between phones (18 Nov)** | `.env.example`/rules dated 18 Nov; Week 10 lab files 18 Nov | A |
 | **11** (23 – 29 Nov) | Receipts moved into Firestore; rules emulator tests (21 checks); local notifications and reminders; phone testing with demo accounts | **M5: Mobile Dev app complete (25 Nov)** | `firestore.rules` and README dated 25 Nov; handover notes | A |
-| **12** (30 Nov – 6 Dec) | Create an independent IT PM copy; separate Firebase project; design and build Household Bills; rules, unit and live tests; documentation; presentation | **M6: Roomie 1.1.0 released (2 Dec)** | Git `b1ea5a4`, `ab6a5d5`; `docs/evidence/` | A |
+| **12** (30 Nov – 6 Dec) | Create an independent IT PM copy; separate Firebase project; design and build Household Bills; rules, unit and live tests; documentation; presentation | **M6: Roomie 1.1.0 released (2 Dec)** | Git commits “Baseline…” and “Add Household Bills feature”; `docs/evidence/` | A |
 | **12** (cont.) | On-device UAT of Bills; screenshots into slides; complete reflection placeholders; rehearse; create GitHub repo; submit | **M7: Assessment 2 presented; M8: Assessment 3 submitted** | — | P |
 
 ### Gantt view
@@ -62,7 +62,7 @@ How Agile was applied in practice (solo adaptation):
 gantt
     title Roomie – Weeks 3 to 12 (assumed calendar)
     dateFormat  YYYY-MM-DD
-    axisFormat  W%W
+    axisFormat  %d %b
     section S0 Initiation
     Idea and problem (R)          :done, s0a, 2026-09-28, 7d
     Methodology + stack spike     :done, s0b, 2026-10-05, 6d
@@ -89,8 +89,8 @@ gantt
 | M3 | MVP in version control | Week 9 | 11 Nov | Git history |
 | M4 | Live shared data (Firebase) | Week 10 | 18 Nov | Rules/config files |
 | M5 | Mobile Dev app complete | Week 11 | 25 Nov | README, notes |
-| M6 | Roomie 1.1.0 (Bills) released | Week 12 | 2 Dec | Commit `ab6a5d5`; test logs |
-| M7 | Assessment 2 presentation | Week 12 | `[TO COMPLETE: date]` | — |
+| M6 | Roomie 1.1.0 (Bills) released | Week 12 | 2 Dec | Commit “Add Household Bills feature (v1.1.0)”; test logs |
+| M7 | Assessment 2 presentation | Week 12 (due 6 Dec 2026) | `[TO COMPLETE: date presented]` | Slide deck |
 | M8 | Assessment 3 submission | Week 12 | `[TO COMPLETE: date]` | — |
 
 ## 5. Work breakdown: Sprint 4 (Household Bills)
